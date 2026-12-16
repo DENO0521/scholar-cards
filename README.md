@@ -1,6 +1,6 @@
 # 课本群星
 
-[进入游戏](https://deno0521.github.io/scholar-cards/) · [试映四种开包效果](https://deno0521.github.io/scholar-cards/theater.html)
+[进入游戏](https://deno0521.github.io/scholar-cards/) · [下载离线版](https://deno0521.github.io/scholar-cards/offline.zip) · [试映四种开包效果](https://deno0521.github.io/scholar-cards/theater.html)
 
 从语文、数学、物理、化学、生物、历史和跨学科混合包里，收集 367 位初中课本人物。电脑和手机浏览器都能玩，无需登录。试映使用固定样卡，不消耗正式卡包。
 
@@ -12,6 +12,6 @@
 
 ## 离线游玩与存档
 
-在仓库中打开 [index.html](index.html)，点击 **Download raw file** 下载文件。保存好这份 HTML，双击即可离线玩。字体、图片和游戏程序已内嵌。
+下载[离线版压缩包](https://deno0521.github.io/scholar-cards/offline.zip)并解压，双击里面的 `课本群星.html` 即可离线玩。字体、图片和游戏程序已内嵌。请固定文件位置，方便浏览器找到存档。
 
 进度保存在当前浏览器。本地版和网页版各自存档。想换一个入口继续玩，请先在原页面的设置里选“导出存档”，再到新页面选“导入存档”。确认导入会替换目标页面的进度。
