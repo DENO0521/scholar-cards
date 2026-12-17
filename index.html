@@ -2868,7 +2868,13 @@ bi8b 帕博 SS 近 1955年生 生物的进化 古代人类的足迹 nmedicine/20
       return list;
     }
     const scene=item=>isSecret(item.finish)?item.finish:print(item.id,item.finish).rank;
-    const best=(s,id)=>albumEditions(s,person(id)).reverse().find(f=>s.prints[id]?.[f]);
+    // Prefer the current grade in the general album. A legacy hidden print
+    // is still discoverable when the player asks specifically for secrets.
+    function best(s,id,secretsOnly=false){
+      const c=person(id),list=editions(c).reverse();
+      if(hasArchive(s,c))list.push(retired(c));
+      return list.find(f=>(!secretsOnly||isSecret(f))&&s.prints[id]?.[f]);
+    }
     // The newest 49 receipts suffice. Gifting, inspecting and changing subjects
     // never create a receipt. A promotion does not retroactively count as a hit.
     function hit(s,e){
@@ -5711,7 +5717,7 @@ function scholarArt(g, soundOn) {
     if(g.printNames[filter.finish])return filter.finish;
     const past=g.retired(c);
     if(filter.tier===c.priorRank&&past&&s.prints[c.id]?.[past]&&(filter.finish!=='hidden'||g.isSecret(past)))return past;
-    return g.best(s,c.id);
+    return g.best(s,c.id,filter.finish==='hidden');
   }
   const specialTotal=cards.filter(c=>g.editions(c).some(g.isSecret)).length;
   const has=id=>Boolean(s.owned[id]);
@@ -5909,7 +5915,7 @@ function scholarArt(g, soundOn) {
     const collected=new Map(Object.keys(s.owned).map((id,i)=>[id,i+1]));
     return pool(filter.subject).list.filter(c=>{
       if(filter.kind!=='all' && (filter.kind==='extra'?c.scope!=='extra':filter.kind==='text'?c.scope==='extra'||c.kind!=='real':filter.kind!==c.kind))return false;
-      if(filter.finish==='hidden'&&!g.albumEditions(s,c).some(f=>g.isSecret(f)&&s.prints[c.id]?.[f]))return false;
+      if(filter.finish==='hidden'&&!g.best(s,c.id,true))return false;
       if(!['all','hidden'].includes(filter.finish)&&!s.prints[c.id]?.[filter.finish])return false;
       if(filter.tier!=='all'&&g.print(c.id,previewFinish(c)).rank!==filter.tier)return false;
       if(filter.owned==='stars'&&!isStar(c.id))return false;
@@ -6119,7 +6125,7 @@ function scholarArt(g, soundOn) {
   function versions(c){
     return `<div class="editions" aria-label="已收藏版本">${g.albumEditions(s,c).map(f=>{
       const n=s.prints[c.id]?.[f];
-      const label=!n&&g.isSecret(f)?'隐藏款':printLabel(c,f);
+      const label=!n&&g.isSecret(f)?'隐藏款':printLabel(person(c.id),f);
       return btn('variant:'+c.id+':'+f,label+(n?'，持有'+n+'张':'，未获得'),
         (n?'':svg('lock',14))+label,'version-chip finish-'+f,
         `aria-pressed="${c.finish===f}" ${n?'':'disabled'}`);
@@ -6150,6 +6156,7 @@ function scholarArt(g, soundOn) {
         <div class="kicker">${pic(c.subject)} ${subjects(c.subject)}<em>·</em><span class="${c.scope==='extra'?'addition':''}">${personType(c)}</span></div>
         <div class="deal-rank"><b class="ranktext rank-${c.rank}">${c.rank}</b>
           <span class="finish-text finish-${finish}">${printLabel(c,finish)}</span>
+          ${finish===g.retired(c)?`<i>现级 ${person(id).rank}</i>`:''}
           ${opening?`<i class="${item.newPrint?'new':''}">${flag}</i>`:''}</div>
         <h2 id="modalTitle" class="${c.name.length>7?'long-name':''}">${c.name}</h2>
         <div class="rarity"><b>${c.era}</b><span class="print-totals">本版 × ${s.prints[id][finish]} · 共 ${s.owned[id]} 张</span></div>

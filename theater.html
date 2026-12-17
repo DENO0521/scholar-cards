@@ -2676,7 +2676,13 @@ bi8b 帕博 SS 近 1955年生 生物的进化 古代人类的足迹 nmedicine/20
       return list;
     }
     const scene=item=>isSecret(item.finish)?item.finish:print(item.id,item.finish).rank;
-    const best=(s,id)=>albumEditions(s,person(id)).reverse().find(f=>s.prints[id]?.[f]);
+    // Prefer the current grade in the general album. A legacy hidden print
+    // is still discoverable when the player asks specifically for secrets.
+    function best(s,id,secretsOnly=false){
+      const c=person(id),list=editions(c).reverse();
+      if(hasArchive(s,c))list.push(retired(c));
+      return list.find(f=>(!secretsOnly||isSecret(f))&&s.prints[id]?.[f]);
+    }
     // The newest 49 receipts suffice. Gifting, inspecting and changing subjects
     // never create a receipt. A promotion does not retroactively count as a hit.
     function hit(s,e){
